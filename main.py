@@ -11,7 +11,7 @@ class Main():
             gameatts=json.load(f)
         SCR_WDT, SCR_HGT=1280,720
         pygame.init()
-        screen = pygame.display.set_mode((0,0),pygame.FULLSCREEN)
+        screen = pygame.display.set_mode((SCR_WDT, SCR_HGT),pygame.RESIZABLE)
         gameatts["screen"]["width"]=SCR_WDT
         gameatts["screen"]["height"]=SCR_HGT
         with open("./Game/game_attributes.json","w") as f:

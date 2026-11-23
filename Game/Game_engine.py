@@ -25,23 +25,40 @@ class Player():
         self.pos=(int(self.x),int(self.y)) 
         self.key={'w': True,'s': True,'a': True,'d': True}
         self.delta=10
+        self.sprite=[(self.image,self.rect)]
     def movement(self):
         key=pygame.key.get_pressed()
         if key[pygame.K_w]:
             self.player_collision()
-            if self.key['w']: self.y+=self.delta
+            #if self.key['w']: self.y+=self.delta
+            self.y+=self.delta
+            if not self.key['w']: self.image.fill("blue")
+            else:
+                self.image.fill("red")
             
         if key[pygame.K_s]:
             self.player_collision()
-            if self.key['s']: self.y-=self.delta
+            #if self.key['s']: self.y-=self.delta
+            self.y-=self.delta
+            if not self.key['s']: self.image.fill("blue")
+            else:
+                self.image.fill("red")
             
         if key[pygame.K_a]:
             self.player_collision()
-            if self.key['a']: self.x+=self.delta
+            #if self.key['a']: self.x+=self.delta
+            self.x+=self.delta
+            if not self.key['a']: self.image.fill("blue")
+            else:
+                self.image.fill("red")
             
         if key[pygame.K_d]:
             self.player_collision()
-            if self.key['d']: self.x-=self.delta
+            #if self.key['d']: self.x-=self.delta
+            self.x-=self.delta
+            if not self.key['d']: self.image.fill("blue")
+            else:
+                self.image.fill("red")
         self.pos=(int(self.x),int(self.y))  
         with open("./Game/game_attributes.json","r") as f:
             gameatts=json.load(f) 
@@ -73,7 +90,7 @@ class Player():
 
     def update(self):
         self.movement()
-
+        self.sprite=[(self.image,self.rect)]
 class Map():
     # should update based on player coords
     
@@ -210,8 +227,9 @@ def change_map():
 
 
 def game(screen,player):
-    players=[(player.image,player.rect)]
     player.update()
+    players=player.sprite
+    
     gamemap=Map(player,(0,0)).create_map(player)
     Display(screen,[gamemap,players])
     
