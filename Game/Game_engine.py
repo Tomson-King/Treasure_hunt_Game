@@ -25,6 +25,7 @@ class Player():
         self.pos=(int(self.x),int(self.y)) 
         self.key={'w': True,'s': True,'a': True,'d': True}
         self.delta=10
+        self.grid=100
         self.sprite=[(self.image,self.rect)]
     def movement(self):
         key=pygame.key.get_pressed()
@@ -86,10 +87,34 @@ class Player():
                 self.key['a']=False
 
 
+    def get_coord_display(
+        self,
+        font=None,
+        font_size=16,
+        text_color=(245, 247, 250),
+        bg_color=(24, 28, 36, 210),
+        border_color=(80, 220, 140),):
 
+        """Return (img, rect) for displaying the given (x, y) coordinates."""
+        coords=(int((((0-self.pos[0])-self.grid/2)//self.grid)+1),int((((0+self.pos[1])-self.grid/2)//self.grid)+1))
+        ix, iy = round(coords[0]), round(coords[1])
+        active_font = pygame.font.Font(font, font_size)
 
+        label = active_font.render(f"coords:({ix}, {iy})", True, text_color)
+        pad_x, pad_y = 8, 4
+        w = label.get_width() + pad_x * 2
+        h = label.get_height() + pad_y * 2
+
+        img = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(img, bg_color, (0, 0, w, h), border_radius=5)
+        pygame.draw.rect(img, border_color, (0, 0, w, h), width=1, border_radius=5)
+        img.blit(label, (pad_x, pad_y))
+
+        rect = img.get_rect(topleft=(100,100))
+        self.coords = [(img, rect)]
     def update(self):
         self.movement()
+        self.get_coord_display()
         self.sprite=[(self.image,self.rect)]
 class Map():
     # should update based on player coords
@@ -228,8 +253,9 @@ def change_map():
 
 def game(screen,player):
     player.update()
-    players=player.sprite
+    players = player.sprite
+    coords = player.coords
     
     gamemap=Map(player,(0,0)).create_map(player)
-    Display(screen,[gamemap,players])
+    Display(screen,[gamemap,players,coords])
     

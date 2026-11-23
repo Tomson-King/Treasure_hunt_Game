@@ -73,7 +73,7 @@ class Menu():
             Display(screen,[menusprites])
             
     def start_game(self):
-        self.player=Player((0,0))
+        self.player=Player((-1000,-1500))
 
 
     def continue_game(self):
