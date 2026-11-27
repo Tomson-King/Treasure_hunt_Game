@@ -3,20 +3,31 @@ from sys import exit
 from .Display import * 
 import json
 
-with open("./Game/map.json","r") as f:
-            MAP=json.load(f)
+
 with open("./Game/Dungeons.json","r") as f:
             DUNGEON=json.load(f)
-def change_map():
-    with open("./Game/sea_and_islands.json","r") as f:
-             MAP=json.load(f)
-    with open("./Game/map.json","w") as f:
-            json.dump(MAP,f,indent=4)
+def change_map(opt):
+
+    match(opt):
+        case 0:
+            with open("./Game/sea_and_islands.json","r") as f:
+                global MAP=json.load(f)
+        case 1:
+            with open("./Game/map.json","r") as f:
+                global MAP=json.load(f)
+        case 2:
+            with open("./Game/map.json","r") as f:
+                global MAP=json.load(f)
+        case 3:
+            with open("./Game/map.json","r") as f:
+                global MAP=json.load(f)
+        
 class Player():
     # major atributes
     # player (x,y)
     
     def __init__(self,coords):
+        change_map(0)     
         with open("./Game/game_attributes.json","r") as f:
             gameatts=json.load(f)
         self.ingame=True
@@ -34,6 +45,7 @@ class Player():
         self.delta=20
         self.grid=100
         self.sprite=[(self.image,self.rect)]
+        self.map=0
     def movement(self):
         key=pygame.key.get_pressed()
         self.player_collision()
@@ -68,6 +80,12 @@ class Player():
             if not self.key['d']: self.image.fill("blue")
             else:
                 self.image.fill("red")
+        if key[pygame.K_SPACE]:
+            if self.Dungeon:
+                self.ingame=False
+                self.map=DUNGEON[str((int((((0-player.pos[0])-self.grid/2)//self.grid)+1),int((((0+player.pos[1])-self.grid/2)//self.grid)+1)))]
+            
+
         if(self.Dungeon):self.image.fill("yellow")
         self.pos=(int(self.x),int(self.y))  
         with open("./Game/game_attributes.json","r") as f:
@@ -280,9 +298,8 @@ class Map():
     def update(self):
         pass
 class DPlayer(Player):
-    def __init__(self,coords):
-        with open("./Game/game_attributes.json","r") as f:
-            gameatts=json.load(f)
+    def __init__(self,coords,opt):
+        change_map(opt)     
         self.ingame=True
         self.screen_x=gameatts["screen"]["width"]
         self.screen_y=gameatts["screen"]["height"]
@@ -293,11 +310,80 @@ class DPlayer(Player):
         self.x=coords[0]
         self.y=coords[1]
         self.pos=(int(self.x),int(self.y)) 
-        self.Dungeon=False
         self.key={'w': True,'s': True,'a': True,'d': True}
         self.delta=20
         self.grid=100
         self.sprite=[(self.image,self.rect)]
+    def movement(self):
+        key=pygame.key.get_pressed()
+        self.player_collision()
+        if key[pygame.K_w]:
+            self.player_collision()
+            #if self.key['w']: self.y+=self.delta
+            
+            if not self.key['w']: 
+                self.y+=self.delta
+                self.image.fill("blue")
+            else:
+                self.image.fill("red")
+            
+        if key[pygame.K_s]:
+            self.player_collision()
+            #if self.key['s']: self.y-=self.delta
+            
+            if not self.key['s']: 
+                self.y-=self.delta
+                self.image.fill("blue")
+            else:
+                self.image.fill("red")
+            
+        if key[pygame.K_a]:
+            self.player_collision()
+            #if self.key['a']: self.x+=self.delta
+            
+            if not self.key['a']: 
+                self.x+=self.delta
+                self.image.fill("blue")
+            else:
+                self.image.fill("red")
+            
+        if key[pygame.K_d]:
+            self.player_collision()
+            #if self.key['d']: self.x-=self.delta
+            
+            if not self.key['d']: 
+                self.x-=self.delta
+                self.image.fill("blue")
+            else:
+                self.image.fill("red")
+        if(self.Dungeon):self.image.fill("yellow")
+        self.pos=(int(self.x),int(self.y))  
+        with open("./Game/game_attributes.json","r") as f:
+            gameatts=json.load(f) 
+        gameatts["player"]["x"],gameatts["player"]["y"]=int(self.x),int(self.y)
+    
+        self.screen_x=gameatts["screen"]["width"]
+        self.screen_y=gameatts["screen"]["height"] 
+        self.rect.midbottom=(self.screen_x//2,self.screen_y//2)
+        with open("./Game/game_attributes.json","w") as f:
+            json.dump(gameatts,f,indent=4)
+    def player_collision(self):
+        obstacle=Map(self,(0,0))
+        Obstacles=obstacle.create_Obstacles(self)
+        Dungeons=obstacle.create_Dungeons(self)
+        self.key={'w': True,'s': True,'a': True,'d': True}
+        self.Dungeon = False
+        pos=self.rect.midbottom
+        
+        for i in Obstacles:
+            if i.collidepoint(pos[0],pos[1]+self.delta):
+                self.key['s']=False
+            if i.collidepoint(pos[0],pos[1]-self.delta):
+                self.key['w']=False
+            if i.collidepoint(pos[0]+self.delta,pos[1]):
+                self.key['d']=False
+            if i.collidepoint(pos[0]-self.delta,pos[1]):
+                self.key['a']=False
 class Dungeon(Map):
     def __init__(self,player,coords):
 
@@ -309,22 +395,20 @@ class Dungeon(Map):
         match(MAP[str(coords)]): 
             
              
-            case "Deep Ocean": self.img="#01579B"
+            case "Stone Wall": self.img="#01579B"
             
-            case"Mid-Depth Water":self.img="#0288D1"
+            case"Cobblestone Floor":self.img="#0288D1"
             
-            case "Shallow Reef / Coast": self.img="#4DD0E1"
+            case "Corridor Floor": self.img="#4DD0E1"
             
-            case "Grassland": self.img="#4CAF50"
+            case "Wooden Door": self.img="#4CAF50"
             
-            case "Beach / Sand": self.img="#F4E1A1"
+            case "Stone Pillar": self.img="#F4E1A1"
             
-            case "Forest": self.img="#2E7D32"
+            case "Stairs Up": self.img="#2E7D32"
             
-            case "Highland / Peak": self.img="#795548"
-        for key in DUNGEON:
-            if(str(coords)==key):
-                self.img="black"
+            case "Treasure Chest": self.img="#795548"
+        
         self.grid=100
         self.pos = (int(((0+coords[0])*self.grid+player.pos[0])+self.screen_x//2),int(((0-coords[1])*self.grid+player.pos[1])+self.screen_y//2))
         
@@ -338,6 +422,47 @@ class Dungeon(Map):
                 
         self.rect = self.image.get_rect()
         self.rect.center=self.pos
+    def create_Obstacles(self,player):
+        
+
+        center = self.get_center(player)
+
+        obstacles=[]
+        obstacles.clear
+        topleft=(center[0]-1,center[1]+1)
+        i,j=topleft
+        
+        while(i<topleft[0]+3):
+            while(j>topleft[1]-3):
+                obstacle=Map(player,(i,j))
+                
+                
+                match(MAP[str((i,j))]): 
+            
+             
+                    match(MAP[str(coords)]): 
+            
+             
+            case "Stone Wall": obstacles.append((obstacle.rect))
+            
+            case"Cobblestone Floor":pass
+            
+            case "Corridor Floor": pass
+            
+            case "Wooden Door": pass
+            
+            case "Stone Pillar": obstacles.append((obstacle.rect))
+            
+            case "Stairs Up": pass
+            
+            case "Treasure Chest": obstacles.append((obstacle.rect))
+                j-=1
+            i+=1
+            j=topleft[1]       
+
+        
+        
+        return obstacles
 
 class Chest():
     def __init__(self):
@@ -357,4 +482,11 @@ def game(screen,player):
         
         gamemap=Map(player,(0,0)).create_map(player)
         Display(screen,[gamemap,players,coords])
-    
+        dplayer=None
+    else :
+        if(dplayer is None):
+            dplayer=DPlayer((0,0),opt)
+            dplayer.update()
+            players=dplayer.sprite
+            dmap=Dungeon(dplayer,(0,0)).create_map(dplayer)
+            Display(screen,(players,dmap))
