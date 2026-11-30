@@ -1,7 +1,7 @@
 import pygame
 import json
 from .Display import *
-from .Game_engine import Player
+from .Game_engine import Player,DPlayer
 from sys import exit
 
 class Menu():
@@ -48,7 +48,7 @@ class Menu():
             menusprites.append((continue_img,continue_rect))
             menusprites.append((exit_img,exit_rect))
             
-            self.menu,self.player=True,None
+            self.menu,self.player,self.dplayer=True,None,None
             if(newgame_selected_rect.collidepoint(mouse_pos)):
                 menusprites.append((newgame_selected_img,newgame_selected_rect))
                 menusprites.remove((newgame_img,newgame_rect))
@@ -74,13 +74,14 @@ class Menu():
             
     def start_game(self):
         self.player=Player((-1000,-1500))
+        self.dplayer=DPlayer((0,0),0)
 
 
     def continue_game(self):
         with open("./Game/game_attributes.json","r") as f:
             gameatts=json.load(f)
         self.player=Player((gameatts["player"]["x"],gameatts["player"]["y"]))
-        
+        self.dplayer=DPlayer((200,200),0)
         
 
 

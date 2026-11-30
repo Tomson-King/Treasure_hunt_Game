@@ -38,10 +38,10 @@ class Main():
             if(menu):
                 pygame.mouse.set_visible(True)
                 _=Menu(screen)
-                menu,player=_.menu,_.player
+                menu,player,dplayer=_.menu,_.player,_.dplayer
             else:
                 pygame.mouse.set_visible(False)
-                game(screen,player)
+                game(screen,player,dplayer)
             pygame.display.update()
             clock.tick(60)
             
