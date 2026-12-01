@@ -422,17 +422,48 @@ class Dungeon(Map):
             case "Treasure Chest": self.img="#795548"
         
         
-        print(self.img)
+        
         self.image= pygame.Surface((self.grid,self.grid))
         if(self.img!=None):   
             self.image.fill(self.img)
         elif((coords[0]%2!=0 and coords[1]%2==0) or (coords[0]%2==0 and coords[1]%2!=0)):
             self.image.fill("green")
+            pass
         else:
             self.image.fill("yellow")
+            pass
                 
         self.rect = self.image.get_rect()
         self.rect.center=self.pos
+    def create_map(self,player):
+        
+
+        center = self.get_center(player)
+        topleft=(center[0]-int(((self.screen_x/2)+self.grid)//self.grid),center[1]+int(((self.screen_y/2)+self.grid)//self.grid))
+        obstacles=[]
+        obstacles.clear
+        i,j=topleft
+        
+        
+        while(True):
+            while(True):
+                obstacle=Dungeon(player,(i,j))
+                
+                if (obstacle.pos[1]< -2*(obstacle.grid) or obstacle.pos[1]> (self.screen_y+obstacle.grid)):
+                    
+                    break
+                else:
+                   
+                    obstacles.append((obstacle.image,obstacle.rect))
+                j-=1
+            i+=1
+            j=topleft[1]       
+
+            if (obstacle.pos[0]< -2*(obstacle.grid) or obstacle.pos[0]> (self.screen_x+obstacle.grid)):
+                break
+        
+        
+        return obstacles
     def create_Obstacles(self,player):
         
 
@@ -499,4 +530,4 @@ def game(screen,player,dplayer):
         players=dplayer.sprite
         coords = dplayer.coords
         dmap=Dungeon(dplayer,(0,0)).create_map(dplayer)
-        Display(screen,(dmap,players,coords))
+        Display(screen,[dmap,players,coords])
